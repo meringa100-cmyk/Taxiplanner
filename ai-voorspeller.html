@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Taxi Planner · AI Voorspeller</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#26364d;--muted:#9aabc1;--text:#eef4fb;--blue:#61a8ff;--red:#ff7474;--amber:#ffc66d;--green:#62d6a2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#101d32,#09111d 65%);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+main{width:min(980px,100%);margin:auto;padding:28px 18px 56px}.top{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{width:46px;height:46px;border-radius:14px;background:#1d3d62;display:grid;place-items:center;font-size:25px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(27px,5vw,40px);line-height:1.1;margin:4px 0 8px}.intro{color:var(--muted);max-width:720px;margin:0 0 22px}.panel{background:#121d2d;border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0003}h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.field{flex:1;min-width:145px}label{display:block;color:#b8c7d9;font-size:13px;margin:0 0 6px}input,textarea{width:100%;border:1px solid #34465f;background:#0b1524;color:var(--text);border-radius:10px;padding:11px 12px;font:inherit}textarea{min-height:235px;resize:vertical;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.btn{border:0;border-radius:11px;background:#2c78c8;color:white;font-weight:750;padding:12px 18px;font:inherit;cursor:pointer}.btn.secondary{background:#24344a;color:#dce8f6}.hint,.foot{font-size:13px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#0d1726;border:1px solid var(--line);border-radius:12px;padding:14px}.stat strong{font-size:26px;display:block}.stat span{font-size:12px;color:var(--muted)}.alert{border:1px solid var(--line);border-left:4px solid var(--amber);background:#0d1726;border-radius:12px;padding:13px 14px;margin:10px 0}.alert.high{border-left-color:var(--red)}.alert.medium{border-left-color:var(--amber)}.alert h3{font-size:15px;margin:0 0 4px}.alert p{margin:0;color:#bdcadd;font-size:13px}.tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--amber)}.high .tag{color:var(--red)}.empty{color:var(--green);padding:12px 0}.notice{border:1px solid #6b542d;background:#302719;color:#f5d9a8;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:16px}@media(max-width:600px){main{padding:20px 13px 40px}.panel{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+<div class="top"><div class="logo">🚕</div><div><div class="eyebrow">Taxi Planner · testomgeving</div><div style="font-weight:750">Voorspellende AI</div></div></div>
+<h1>Zie planningsrisico's eerder</h1>
+<p class="intro">Deze losse testpagina controleert ritgegevens op mogelijke knelpunten: ontbrekende chauffeurs, vertraging, schooldeadlines, buscapaciteit en dubbele ophaaltijden.</p>
+<section class="panel"><h2>1. Planningsgegevens</h2>
+<p class="hint">Pas de voorbeeldgegevens aan of plak je eigen ritten in JSON-formaat. De analyse gebeurt alleen op deze pagina.</p>
+<div class="row" style="margin:12px 0"><div class="field"><label for="capacity">Maximaal aantal kinderen per chauffeur</label><input id="capacity" type="number" min="1" max="20" value="8"></div><div class="field"><label for="now">Huidige tijd (optioneel, UU:MM)</label><input id="now" type="time"></div></div>
+<label for="data">Ritten (JSON)</label><textarea id="data" spellcheck="false"></textarea>
+<div class="row" style="margin-top:13px"><button class="btn" id="run">Analyseer planning</button><button class="btn secondary" id="reset">Herstel voorbeeld</button></div>
+<div class="notice">Let op: dit is een eerste, regelgebaseerde proef. Het is geen getraind voorspellend model en is nog niet gekoppeld aan jouw echte Taxi Planner. Als geen reistijd naar school is ingevuld, gebruikt de test een voorlopige schatting van 20 minuten.</div>
+</section>
+<section class="panel" id="results" aria-live="polite"><h2>2. Analyse-uitkomst</h2><p class="hint">Voer een analyse uit om de signalen te bekijken.</p></section>
+<p class="foot">Privacy: ingevoerde gegevens worden niet verzonden of opgeslagen door deze testpagina. De analyse verandert je planning niet.</p>
+</main>
+<script>
+(function(){
+const sample=[{id:"Rit-001",name:"Voorbeeldrit A",status:"waiting",driver:"Chauffeur 1",timeMin:450,delay:0,arrivalDeadlineMin:510,schoolTravelMinutes:35},{id:"Rit-002",name:"Voorbeeldrit B",status:"picked",driver:"Chauffeur 1",timeMin:455,delay:12,arrivalDeadlineMin:510,schoolTravelMinutes:30},{id:"Rit-003",name:"Voorbeeldrit C",status:"waiting",driver:"",timeMin:465,delay:0,arrivalDeadlineMin:510,schoolTravelMinutes:20},{id:"Rit-004",name:"Voorbeeldrit D",status:"waiting",driver:"Chauffeur 2",timeMin:470,delay:0,arrivalDeadlineMin:510,schoolTravelMinutes:25}];
+const $=id=>document.getElementById(id);const defaults=()=>{$("data").value=JSON.stringify(sample,null,2);$("capacity").value=8;$("now").value="";};
+function fmt(n){return String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(Math.round(n)%60).padStart(2,"0")}
+function analyze(input){
+const kids=Array.isArray(input.kids)?input.kids:[],max=Math.max(1,Number(input.maxStops)||8),now=input.nowMinutes;
+const active=kids.filter(k=>k&&["waiting","picked"].includes(k.status)),alerts=[],drivers=new Map();
+function add(level,code,kid,msg,detail){alerts.push({level,code,name:kid&&kid.name||kid&&kid.id||"",msg,detail:detail||""})}
+active.forEach(k=>{
+const driver=String(k.driver||"").trim();if(!driver)add("high","Niet toegewezen",k,"Actieve rit heeft nog geen chauffeur.","Wijs een beschikbare chauffeur en voertuig toe.");else{if(!drivers.has(driver))drivers.set(driver,[]);drivers.get(driver).push(k)}
+const delay=Math.max(0,Number(k.delay)||0);if(delay>=10)add(delay>=20?"high":"medium","Vertraging",k,"Er staat vertraging op deze rit.",delay+" minuten geregistreerd.");
+const pickup=Number(k.timeMin);if(Number.isFinite(pickup)&&pickup>=0&&pickup<1440){const deadline=Number.isFinite(Number(k.arrivalDeadlineMin))?Number(k.arrivalDeadlineMin):510;const raw=k.schoolTravelMinutes??k.pickupToSchoolMinutes;const known=raw!==undefined&&raw!==null&&raw!==""&&Number.isFinite(Number(raw))&&Number(raw)>=0;const travel=known?Number(raw):20;const eta=pickup+delay+travel;if(eta>deadline)add("high","Schooldeadline",k,"Geschatte aankomst op school is te laat.","Geschat "+fmt(eta)+", uiterlijk "+fmt(deadline)+(known?".":" (voorlopige reistijdschatting)."));else if(deadline-eta<=10)add("medium","Weinig speling",k,"Weinig marge tot de uiterlijke aankomsttijd.",(deadline-eta)+" minuten marge"+(known?".":" (voorlopige reistijdschatting)."))}
+if(now!=null&&Number.isFinite(pickup)&&pickup+delay<now&&k.status==="waiting")add("high","Ophaaltijd verstreken",k,"Ophaaltijd is verstreken, maar de rit staat nog op wachtend.","Controleer de actuele ritstatus.")
+});
+drivers.forEach((rides,driver)=>{if(rides.length>max)add("high","Buscapaciteit",null,driver+" heeft meer actieve kinderen dan de ingestelde capaciteit.",rides.length+" kinderen; maximum "+max+".");const seen=new Map();rides.forEach(k=>{const t=Number(k.timeMin);if(!Number.isFinite(t))return;if(seen.has(String(t)))add("high","Dubbele ophaaltijd",k,"Twee ritten bij dezelfde chauffeur hebben dezelfde ophaaltijd.","Controleer ook "+(seen.get(String(t)).name||seen.get(String(t)).id)+".");else seen.set(String(t),k)})});
+alerts.sort((a,b)=>(a.level==="high"?0:1)-(b.level==="high"?0:1)||a.code.localeCompare(b.code));
+return {active:active.length,drivers:drivers.size,high:alerts.filter(a=>a.level==="high").length,medium:alerts.filter(a=>a.level==="medium").length,alerts}
+}
+function render(r){const root=$("results");root.innerHTML='<h2>2. Analyse-uitkomst</h2><div class="stats"><div class="stat"><strong>'+r.active+'</strong><span>Actieve ritten</span></div><div class="stat"><strong>'+r.drivers+'</strong><span>Chauffeurs in gebruik</span></div><div class="stat"><strong>'+r.high+'</strong><span>Hoge risico’s</span></div><div class="stat"><strong>'+r.medium+'</strong><span>Waarschuwingen</span></div></div>';if(!r.alerts.length){root.innerHTML+='<p class="empty">✓ Geen signalen gevonden in deze gegevens.</p>';return}r.alerts.forEach(a=>{const el=document.createElement("article");el.className="alert "+a.level;const h=document.createElement("h3");h.textContent=(a.name?a.name+" · ":"")+a.msg;const tag=document.createElement("div");tag.className="tag";tag.textContent=a.level==="high"?"Hoog risico":"Let op";const p=document.createElement("p");p.textContent=a.detail;el.append(tag,h,p);root.append(el)})}
+$("run").addEventListener("click",()=>{try{const kids=JSON.parse($("data").value);if(!Array.isArray(kids))throw Error("De JSON moet een lijst van ritten zijn.");const t=$("now").value;const now=t?Number(t.slice(0,2))*60+Number(t.slice(3,5)):null;render(analyze({kids,maxStops:$("capacity").value,nowMinutes:now}))}catch(e){$("results").innerHTML='<h2>2. Analyse-uitkomst</h2><p style="color:#ff8585">Kan de gegevens niet lezen: '+e.message.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))+'</p>'}});
+$("reset").addEventListener("click",defaults);defaults();
+})();
+</script></body></html>
