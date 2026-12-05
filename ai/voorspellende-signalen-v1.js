@@ -11,6 +11,7 @@
   const DEFAULT_SCHOOL_DEADLINE = 8 * 60 + 30;
 
   function minutes(value, fallback) {
+    if (value == null || value === '') return fallback;
     const n = Number(value);
     return Number.isFinite(n) && n >= 0 && n < 1440 ? n : fallback;
   }
