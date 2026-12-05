@@ -20,7 +20,8 @@
     const options = input || {};
     const kids = Array.isArray(options.kids) ? options.kids : [];
     const maxStops = Math.max(1, Number(options.maxStops) || DEFAULT_MAX_STOPS);
-    const nowMinutes = Number.isFinite(Number(options.nowMinutes))
+    const nowMinutes = options.nowMinutes != null && options.nowMinutes !== '' &&
+      Number.isFinite(Number(options.nowMinutes))
       ? Number(options.nowMinutes) : null;
     const alerts = [];
     const activeKids = kids.filter(k => k && ACTIVE.has(k.status));
